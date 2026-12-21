@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relo Briefings — Custom Relocation Reports for Your New City</title>
+<meta name="description" content="Get a researched relocation briefing for your destination city: commute patterns, cost of living, utility setup, school district notes, and neighborhood vibes." />
+<style>
+  :root {
+    --ink: #16211b;
+    --paper: #faf7f0;
+    --accent: #2f6b4f;
+    --accent2: #c97b3d;
+    --muted: #5c6b60;
+    --line: #d9d2c2;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  header.site {
+    border-bottom: 2px solid var(--ink);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header.site .brand { font-size: 1.4rem; font-weight: bold; letter-spacing: 0.5px; }
+  header.site .tag { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--muted); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  .hero {
+    padding: 48px 0 24px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2.1rem; margin: 0 0 12px; }
+  .hero p.lead { font-family: Arial, sans-serif; color: var(--muted); font-size: 1.05rem; max-width: 620px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  .sample-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    padding: 36px 40px;
+    margin: 32px 0;
+  }
+  .sample-card h2 { font-size: 1.7rem; margin-top: 0; }
+  .sample-card h3 { color: var(--accent); margin-top: 28px; font-size: 1.15rem; border-bottom: 1px solid var(--line); padding-bottom: 6px;}
+  .sample-card .meta { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+  .verify-note {
+    font-family: Arial, sans-serif;
+    font-size: 0.82rem;
+    background: #fff6e8;
+    border-left: 3px solid var(--accent2);
+    padding: 8px 12px;
+    margin: 10px 0;
+    color: #6b4a1f;
+  }
+  table.stats { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 0.92rem; margin: 10px 0 18px; }
+  table.stats td, table.stats th { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  table.stats th { background: #f1ede1; }
+  ul.tight li { margin-bottom: 6px; }
+  .fade-cut {
+    position: relative;
+    max-height: 90px;
+    overflow: hidden;
+  }
+  .fade-cut::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), var(--card));
+  }
+  .locked-note {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  .pitch {
+    background: #1d2b22;
+    color: #f1ede1;
+    border-radius: 10px;
+    padding: 40px;
+    margin: 40px 0;
+  }
+  .pitch h2 { margin-top: 0; font-size: 1.8rem; }
+  .pitch p { color: #d6ded6; font-family: Arial, sans-serif; }
+  .pricing {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .plan {
+    flex: 1 1 220px;
+    background: #27392d;
+    border: 1px solid #3c5346;
+    border-radius: 8px;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+  }
+  .plan h3 { margin: 0 0 6px; color: #fff; font-size: 1.05rem; }
+  .plan .price { font-size: 1.8rem; font-weight: bold; color: var(--accent2); margin: 6px 0; }
+  .plan ul { padding-left: 18px; margin: 10px 0 0; font-size: 0.88rem; color: #cdd6ce; }
+  .plan .stub-note { font-size: 0.72rem; color: #9fb0a2; margin-top: 10px; }
+  form#orderForm {
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 28px;
+    font-family: Arial, sans-serif;
+    margin-top: 10px;
+  }
+  form#orderForm label { display: block; font-size: 0.85rem; font-weight: bold; margin: 14px 0 4px; }
+  form#orderForm input, form#orderForm select, form#orderForm textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 0.95rem;
+  }
+  form#orderForm textarea { min-height: 90px; resize: vertical; }
+  form#orderForm button {
+    margin-top: 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  form#orderForm button:hover { background: #255a42; }
+  #formStatus { margin-top: 14px; font-size: 0.9rem; font-weight: bold; }
+  .honeypot { position: absolute; left: -9999px; }
+  footer {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 30px 0 50px;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="brand">🧭 Relo Briefings</div>
+  <div class="tag">Researched relocation reports, before you move.</div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Know your new city before the moving truck leaves.</h1>
+    <p class="lead">
+      We write a plain-English briefing on commute patterns, real cost of living,
+      utility setup, school district research starting points, and neighborhood vibe —
+      for whatever city or neighborhood you're moving to. Below is a free sample for Austin, TX.
+    </p>
+  </div>
+
+  <div class="sample-card" id="sample">
+    <span class="badge">Free Sample Briefing</span>
+    <h2>Moving to Austin, TX — Relocation Briefing</h2>
+    <div class="meta">Sample briefing published Dec 2026 · Illustrative example, see verification notes throughout</div>
+
+    <div class="verify-note">
+      <strong>How to read this:</strong> This sample blends well-established, broadly-true
+      patterns about Austin (confirmed by multiple public sources — Census ACS, City of
+      Austin, Austin ISD, TxDOT) with illustrative estimates that would normally be refined
+      per-client using current listings and official sources. Anywhere a number could move
+      meaningfully year to year or block to block, we flag it as "verify locally." A paid
+      briefing replaces these flags with numbers we've pulled for your specific target date
+      and neighborhood shortlist.
+    </div>
+
+    <h3>Commute Patterns</h3>
+    <ul class="tight">
+      <li><strong>I-35 is the chokepoint.</strong> North-south commutes crossing or running
+      parallel to I-35 (Round Rock/Pflugerville to downtown, or South Austin to The Domain)
+      routinely take 35–55 minutes at peak vs. 15–20 off-peak. This is one of the most
+      congested corridors in Texas and a near-universal Austin-newcomer complaint.</li>
+      <li><strong>MoPac (Loop 1)</strong> is the main north-south alternative; it has express
+      toll lanes that meaningfully cut travel time if you're willing to pay (~$2–$8 depending
+      on distance/time, <em>verify current toll rates</em>).</li>
+      <li><strong>East-west is harder.</strong> There's no great east-west freeway equivalent;
+      surface streets (Oltorf, Riverside, 2222, 183) carry a lot of cross-town traffic.</li>
+      <li><strong>Transit (CapMetro)</strong> is improving (Project Connect light rail is under
+      construction) but today is realistically a car-dependent city outside downtown/UT core.
+      Bike infrastructure is solid in central neighborhoods, weak in the suburbs.</li>
+      <li><em>Verify locally:</em> exact drive times for your specific home/office pair — use
+      Google Maps at your actual commute hours before signing a lease.</li>
+    </ul>
+
+    <h3>Cost of Living Notes</h3>
+    <table class="stats">
+      <tr><th>Category</th><th>Typical range (illustrative)</th><th>Notes</th></tr>
+      <tr><td>1BR apartment, central (Downtown/East Austin/South Congress)</td><td>$1,500–$2,200/mo</td><td>Rents fell from 2022–23 peak as new supply hit; verify current listings</td></tr>
+      <tr><td>1BR apartment, suburb (Round Rock, Pflugerville, Kyle)</td><td>$1,100–$1,500/mo</td><td>More supply, longer commute trade-off</td></tr>
+      <tr><td>Median single-family home price (metro)</td><td>roughly $450k–$500k</td><td>Verify via Austin Board of Realtors / Redfin for current month</td></tr>
+      <tr><td>Texas state income tax</td><td>$0</td><td>No state income tax — real, structural advantage</td></tr>
+      <tr><td>Property tax rate</td><td>~1.8–2.2% effective</td><td>Higher than many states; offsets the no-income-tax benefit somewhat. Verify county (Travis/Williamson) rate for your address</td></tr>
+      <tr><td>Groceries/utilities</td><td>near or slightly above US average</td><td>Summer electric bills spike hard with AC — budget for it</td></tr>
+    </table>
+
+    <h3>Utility Setup Steps</h3>
+    <ol class="tight">
+      <li><strong>Electricity:</strong> Austin Energy is the utility for the City of Austin
+      proper (it's muni-owned, no retail choice there). If you're in a suburb like Round Rock
+      or Pflugerville, you may be in deregulated ERCOT territory and need to <em>pick a
+      retail electric provider</em> — use powertochoose.org (official PUCT site) to compare,
+      don't trust a random comparison site.</li>
+      <li><strong>Water/wastewater:</strong> Austin Water (in-city) or your suburb's municipal
+      utility — set up before move-in day, usually requires proof of lease/ownership.</li>
+      <li><strong>Internet:</strong> Google Fiber, AT&T Fiber, and Spectrum are the common
+      options in most central neighborhoods; coverage varies block to block — check the
+      address before committing to a provider.</li>
+      <li><strong>Gas:</strong> Texas Gas Service in much of the metro, if the home uses
+      natural gas at all (many newer builds are all-electric).</li>
+      <li><strong>DMV / driver's license:</strong> Texas DPS requires new residents to get a
+      TX license within 90 days; book your DPS appointment early, wait times run long.</li>
+      <li><strong>Vehicle registration/inspection:</strong> Texas requires inspection + county
+      registration; budget for this in month one.</li>
+    </ol>
+
+    <h3>School District Notes</h3>
+    <div class="verify-note">
+      <strong>Important caveat:</strong> School quality and boundary data change yearly and
+      vary dramatically by specific address, not just by district name. The notes below are
+      starting points only — always confirm exact attendance zone for a specific address
+      directly with the district (Austin ISD, Round Rock ISD, Leander ISD, Eanes ISD, etc.)
+      and cross-check current ratings on the Texas Education Agency site, not just
+      third-party ranking sites, before choosing a home based on schools.
+    </div>
+    <ul class="tight">
+      <li>Austin ISD is large and highly variable — some standout schools, some struggling
+      ones, often within a few miles of each other.</li>
+      <li>Eanes ISD (Westlake area) and Lake Travis ISD are consistently cited as high-performing
+      but come with a real home-price premium.</li>
+      <li>Round Rock ISD and Leander ISD are common picks for families wanting strong schools
+      with more moderate home prices than Eanes/Westlake.</li>
+      <li>If schools matter, rent for a semester before buying in a specific attendance zone —
+      boundaries can and do get redrawn.</li>
+    </ul>
+
+    <h3>Neighborhood Vibe Summaries</h3>
+    <ul class="tight">
+      <li><strong>East Austin:</strong> Historically working-class/Latino, now heavily
+      gentrified — trendy restaurants, murals, young professionals, rising rents. Walkable
+      pockets, patchy elsewhere.</li>
+      <li><strong>South Congress (SoCo) / Travis Heights:</strong> Boutiques, live music,
+      very walkable core strip, pricier, touristy near the bridge.</li>
+      <li><strong>South Austin (south of Oltorf generally):</strong> More laid-back, family-ish
+      in pockets, good food trucks, mixed housing stock.</li>
+      <li><strong>North Austin / The Domain area:</strong> Newer high-rises and mixed-use,
+      close to major tech employers (Apple, IBM area), more suburban-mall feel.</li>
+      <li><strong>Round Rock / Pflugerville / Cedar Park:</strong> Suburban, strong for
+      families and value, longer commute into central Austin, strong Dell/tech employer
+      presence locally.</li>
+      <li><strong>Westlake/Eanes area:</strong> Affluent, hill country views, top schools,
+      highest price point.</li>
+      <li><em>Vibe is subjective and changes block by block</em> — walk or drive the actual
+      streets at different times of day before committing.</li>
+    </ul>
+
+    <div class="fade-cut">
+      <h3>What a Custom Briefing Adds</h3>
+      <p>Your paid briefing swaps every "verify locally" flag above for numbers and sources
+      pulled specifically for your target neighborhoods and move date, plus a shortlist
+      comparison of 3–5 neighborhoods matched to your stated priorities...</p>
+    </div>
+    <p class="locked-note">↓ Full custom version continues below for your destination city ↓</p>
+  </div>
+
+  <div class="pitch" id="pitch">
+    <span class="badge" style="background:var(--accent2)">Paid Custom Briefing</span>
+    <h2>Get a custom relocation briefing for YOUR destination city</h2>
+    <p>
+      The Austin sample above is free and general. A paid briefing is written specifically
+      for your destination city or neighborhood shortlist, your move date, and the questions
+      you actually have — commute from your likely job/home pair, current rent/sale comps,
+      utility providers at the exact address, and district-specific school research pointers.
+      Delivered as a written report within the timeline you select.
+    </p>
+
+    <div class="pricing">
+      <div class="plan">
+        <h3>Starter</h3>
+        <div class="price">$39</div>
+        <ul>
+          <li>One destination city</li>
+          <li>Commute + cost-of-living overview</li>
+          <li>Utility setup checklist</li>
+          <li>Delivered in 3–5 business days</li>
+        </ul>
+        <div class="stub-note">Pricing stub — no live payment processing yet.</div>
+      </div>
+      <div class="plan">
+        <h3>Standard</h3>
+        <div class="price">$59</div>
+        <ul>
+          <li>Up to 3 neighborhood shortlist comparison</li>
+          <li>Everything in Starter</li>
+          <li>School district research starting points</li>
+          <li>Delivered in 3 business days</li>
+        </ul>
+        <div class="stub-note">Pricing stub — no live payment processing yet.</div>
+      </div>
+      <div class="plan">
+        <h3>Priority</h3>
+        <div class="price">$79</div>
+        <ul>
+          <li>Everything in Standard</li>
+          <li>Answers to your specific written questions</li>
+          <li>48-hour turnaround</li>
+          <li>One follow-up Q&A round</li>
+        </ul>
+        <div class="stub-note">Pricing stub — no live payment processing yet.</div>
+      </div>
+    </div>
+
+    <form id="orderForm">
+      <input type="text" name="honeypot" class="honeypot" tabindex="-1" autocomplete="off" />
+
+      <label for="destinationCity">Destination city / neighborhood *</label>
+      <input type="text" id="destinationCity" name="destinationCity" placeholder="e.g. Raleigh, NC or Capitol Hill, Seattle" required />
+
+      <label for="movingTimeline">Moving timeline *</label>
+      <select id="movingTimeline" name="movingTimeline" required>
+        <option value="">Select one</option>
+        <option>ASAP / within 2 weeks</option>
+        <option>1 month</option>
+        <option>2-3 months</option>
+        <option>3-6 months</option>
+        <option>6+ months / just exploring</option>
+      </select>
+
+      <label for="householdSize">Household size</label>
+      <select id="householdSize" name="householdSize">
+        <option value="">Select one</option>
+        <option>Just me</option>
+        <option>Me + partner</option>
+        <option>Family with kids</option>
+        <option>Multi-generational / other</option>
+      </select>
+
+      <label for="tier">Which tier are you interested in?</label>
+      <select id="tier" name="tier">
+        <option value="">Select one</option>
+        <option>Starter — $39</option>
+        <option>Standard — $59</option>
+        <option>Priority — $79</option>
+        <option>Not sure yet</option>
+      </select>
+
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required />
+
+      <label for="specificQuestions">Specific questions or context</label>
+      <textarea id="specificQuestions" name="specificQuestions" placeholder="e.g. We have two kids in elementary school and need to be within 30 min of downtown Denver. We care most about walkability and good schools."></textarea>
+
+      <button type="submit">Request my custom briefing</button>
+      <div id="formStatus"></div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">
+        This submits an order request (no payment is collected here yet). We'll follow up by
+        email with next steps and payment instructions.
+      </p>
+    </form>
+  </div>
+
+</div>
+
+<footer>
+  Relo Briefings — a Way Of Code LLC content product. Sample content is illustrative in
+  parts and flagged accordingly; always verify address-specific details (schools, utilities,
+  tolls, taxes) with official local sources before making a moving decision.
+</footer>
+
+<script>
+  const form = document.getElementById('orderForm');
+  const status = document.getElementById('formStatus');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.style.color = '#5c6b60';
+    status.textContent = 'Submitting...';
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (json.ok) {
+        status.style.color = 'var(--accent)';
+        status.textContent = 'Thanks! Your request is in — we\'ll email you shortly.';
+        form.reset();
+      } else {
+        status.style.color = '#b23b3b';
+        status.textContent = json.error || 'Something went wrong. Please try again.';
+      }
+    } catch (err) {
+      status.style.color = '#b23b3b';
+      status.textContent = 'Network error. Please try again in a moment.';
+    }
+  });
+</script>
+
+</body>
+</html>
